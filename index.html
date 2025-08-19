@@ -1,0 +1,1237 @@
+PE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kopi Anak Bangsa - Manajemen Diskon</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-light: #C8E6C9;
+            --primary-dark: #388E3C;
+            --on-primary: #FFFFFF;
+            --surface: #FFFFFF;
+            --on-surface: #212121; /* Diubah menjadi hitam */
+            --outline: #7CB342;
+            --error: #D32F2F;
+            --card-bg: #FFFFFF;
+            --accent-blue: #2196F3; /* Warna biru untuk badge baru */
+            --text-secondary: #757575; /* Warna teks sekunder */
+            --border-color: #E0E0E0; /* Warna border */
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background-color: var(--surface);
+            color: var(--on-surface);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: var(--on-primary);
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            gap: 15px;
+        }
+        
+        .app-title {
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        .outlet-selector {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px 10px;
+        }
+        
+        .outlet-selector select {
+            background: transparent;
+            border: none;
+            color: var(--on-primary);
+            font-size: 16px;
+            padding: 5px;
+            margin-left: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .outlet-selector select option {
+            color: var(--on-surface);
+            background: white;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--outline);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            border: none;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--on-primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--on-surface);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .btn-danger {
+            background-color: var(--error);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #b71c1c;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--on-surface);
+        }
+        
+        .text-field {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            color: var(--on-surface);
+        }
+        
+        .text-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .error-message {
+            color: var(--error);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .discount-type {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        
+        .type-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .type-option:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .type-option.selected {
+            background-color: var(--primary-color);
+            color: var(--on-primary);
+        }
+        
+        .discounts-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .discounts-table th, .discounts-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--on-surface);
+        }
+        
+        .discounts-table th {
+            font-weight: 500;
+            color: var(--text-secondary);
+            background-color: #fafafa;
+        }
+        
+        .discounts-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .icon-btn:hover {
+            background-color: #e0e0e0;
+            color: var(--on-surface);
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            max-width: 300px;
+            background-color: white;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 8px;
+            font-size: 16px;
+            background: transparent;
+            color: var(--on-surface);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            background-color: var(--primary-dark);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .api-url-container {
+            margin-top: 24px;
+            padding: 16px;
+            background-color: var(--primary-light);
+            border-radius: 8px;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-secondary);
+        }
+        
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+        
+        .status-connected {
+            color: var(--primary-dark);
+        }
+        
+        .status-disconnected {
+            color: var(--error);
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .connected {
+            background-color: var(--primary-color);
+        }
+        
+        .disconnected {
+            background-color: var(--error);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 24px;
+            margin-top: 40px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            color: var(--on-surface);
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-dark);
+            font-weight: 500;
+        }
+        
+        .discount-value {
+            font-weight: 500;
+            color: var(--on-surface);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--on-surface);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .modal-close:hover {
+            color: var(--on-surface);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .new-badge {
+            background-color: var(--accent-blue);
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+        
+        .bulk-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+        
+        /* Animasi diskon patah */
+        .broken-discount {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .broken-icon {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin-bottom: 20px;
+        }
+        
+        .discount-circle {
+            width: 120px;
+            height: 120px;
+            background-color: #f5f5f5;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-secondary);
+            border: 4px dashed var(--primary-color);
+            box-shadow: 0 0 0 8px #f5f5f5;
+        }
+        
+        .crack {
+            position: absolute;
+            background-color: var(--error);
+            z-index: 2;
+        }
+        
+        .crack-1 {
+            width: 100px;
+            height: 4px;
+            top: 60px;
+            left: 40px;
+            transform: rotate(45deg);
+            animation: crack-extend 1.5s ease-out forwards;
+            opacity: 0.8;
+        }
+        
+        .crack-2 {
+            width: 60px;
+            height: 3px;
+            top: 90px;
+            left: 70px;
+            transform: rotate(-20deg);
+            animation: crack-extend 1.2s 0.3s ease-out forwards;
+            opacity: 0.7;
+        }
+        
+        .piece {
+            position: absolute;
+            background-color: #f5f5f5;
+            border: 4px dashed var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-weight: bold;
+            animation-duration: 1.5s;
+            animation-fill-mode: forwards;
+        }
+        
+        .piece-1 {
+            width: 50px;
+            height: 50px;
+            top: 30px;
+            left: 20px;
+            animation-name: break-off-1;
+            font-size: 12px;
+        }
+        
+        .piece-2 {
+            width: 40px;
+            height: 40px;
+            bottom: 20px;
+            right: 30px;
+            animation-name: break-off-2;
+            font-size: 10px;
+        }
+        
+        @keyframes crack-extend {
+            0% {
+                width: 0;
+            }
+            100% {
+                width: 100%;
+            }
+        }
+        
+        @keyframes break-off-1 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(-15px, -15px) rotate(-15deg);
+            }
+        }
+        
+        @keyframes break-off-2 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(10px, 15px) rotate(10deg);
+            }
+        }
+        
+        .empty-message {
+            text-align: center;
+            margin-top: 20px;
+            max-width: 400px;
+        }
+        
+        .empty-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--on-surface);
+        }
+        
+        .empty-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .app-title {
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+            
+            .outlet-selector {
+                width: 100%;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .discounts-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .search-box {
+                max-width: 100%;
+                margin-top: 10px;
+            }
+            
+            .bulk-actions {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .modal {
+                width: 95%;
+                padding: 16px;
+            }
+            
+            .discount-type {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .broken-icon {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .discount-circle {
+                width: 100px;
+                height: 100px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <header>
+                <h1 class="app-title">Manajemen Diskon - Kopi Anak Bangsa</h1>
+                <div class="outlet-selector">
+                    <span class="material-icons">store</span>
+                    <select v-model="selectedOutlet">
+                        <option value="Kopi Anak Bangsa">Kopi Anak Bangsa</option>
+                    </select>
+                </div>
+            </header>
+            
+            <div class="tabs">
+                <div class="tab" :class="{ active: activeTab === 'data' }" @click="activeTab = 'data'">Data Diskon</div>
+                <div class="tab" :class="{ active: activeTab === 'api' }" @click="activeTab = 'api'">Pengaturan API</div>
+            </div>
+            
+            <!-- Notifikasi -->
+            <div class="notification" v-if="notification.show" :style="{ backgroundColor: notification.type === 'success' ? '#4CAF50' : '#F44336' }">
+                <span class="material-icons">{{ notification.type === 'success' ? 'check_circle' : 'error' }}</span>
+                {{ notification.message }}
+            </div>
+            
+            <!-- Modal untuk konfirmasi hapus -->
+            <div class="modal-overlay" v-if="showDeleteModal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Konfirmasi Hapus</h3>
+                        <button class="modal-close" @click="showDeleteModal = false">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p v-if="discountsToDelete.length === 1">
+                            Apakah Anda yakin ingin menghapus diskon "<strong>{{ discountsToDelete[0].nama }}</strong>"?
+                        </p>
+                        <p v-else>
+                            Apakah Anda yakin ingin menghapus <strong>{{ discountsToDelete.length }}</strong> diskon yang dipilih?
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" @click="showDeleteModal = false">Batal</button>
+                        <button class="btn btn-danger" @click="confirmDelete">Hapus</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal untuk create/edit diskon -->
+            <div class="modal-overlay" v-if="showDiscountModal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3 class="modal-title">{{ editingDiscount ? 'Edit Diskon' : 'Tambah Diskon' }}</h3>
+                        <button class="modal-close" @click="closeModal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Nama Diskon</label>
+                            <input type="text" class="text-field" v-model="formData.nama" placeholder="Misal: Diskon opening, diskon akhir tahun">
+                            <p class="error-message" v-if="errors.nama">{{ errors.nama }}</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Diskon</label>
+                            <input type="number" class="text-field" v-model="formData.nilai" :placeholder="formData.tipe === 'persen' ? '0' : '0'">
+                            <div class="discount-type">
+                                <label class="type-option" :class="{ selected: formData.tipe === 'persen' }">
+                                    <input type="radio" v-model="formData.tipe" value="persen" hidden> %
+                                </label>
+                                <label class="type-option" :class="{ selected: formData.tipe === 'rupiah' }">
+                                    <input type="radio" v-model="formData.tipe" value="rupiah" hidden> Rp
+                                </label>
+                            </div>
+                            <p class="error-message" v-if="errors.nilai">{{ errors.nilai }}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" @click="closeModal">Batal</button>
+                        <button class="btn btn-primary" @click="saveDiscount">
+                            {{ editingDiscount ? 'Simpan Perubahan' : 'Tambah Diskon' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div v-if="activeTab === 'data'">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap;">
+                        <h2 class="card-title">{{ selectedOutlet }}</h2>
+                        <button class="btn btn-primary" @click="openCreateModal">
+                            <span class="material-icons">add</span>
+                            Tambah Diskon
+                        </button>
+                    </div>
+                    
+                    <div v-if="filteredDiscounts.length === 0 && !loading">
+                        <!-- State kosong dengan animasi diskon patah -->
+                        <div class="broken-discount">
+                            <div class="broken-icon">
+                                <div class="discount-circle">
+                                    <span>DISKON</span>
+                                </div>
+                                <div class="crack crack-1"></div>
+                                <div class="crack crack-2"></div>
+                                <div class="piece piece-1">50%</div>
+                                <div class="piece piece-2">20%</div>
+                            </div>
+                            <div class="empty-message">
+                                <h3 class="empty-title">Belum Ada Diskon</h3>
+                                <p class="empty-subtitle">Tambahkan diskon pertama Anda untuk menarik lebih banyak pelanggan!</p>
+                                <button class="btn btn-primary pulse" @click="openCreateModal">
+                                    <span class="material-icons">add</span>
+                                    Tambah Diskon Pertama
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap;">
+                            <p>Total jumlah diskon: {{ filteredDiscounts.length }}</p>
+                            <div class="search-box">
+                                <span class="material-icons">search</span>
+                                <input type="text" v-model="searchQuery" placeholder="Cari diskon">
+                            </div>
+                        </div>
+                        
+                        <!-- Bulk Actions -->
+                        <div class="bulk-actions" v-if="selectedDiscounts.length > 0">
+                            <span>{{ selectedDiscounts.length }} diskon dipilih</span>
+                            <button class="btn btn-danger" @click="openBulkDeleteModal">
+                                <span class="material-icons">delete</span>
+                                Hapus yang dipilih
+                            </button>
+                        </div>
+                        
+                        <div v-if="loading" class="loading">
+                            <div class="spinner"></div>
+                            <span>Memuat data...</span>
+                        </div>
+                        
+                        <table v-else class="discounts-table">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" v-model="selectAll" @change="toggleSelectAll">
+                                    </th>
+                                    <th>Nama Diskon</th>
+                                    <th>Nilai Diskon</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="discount in filteredDiscounts" :key="discount.id">
+                                    <td>
+                                        <input type="checkbox" class="checkbox" v-model="selectedDiscounts" :value="discount">
+                                    </td>
+                                    <td>
+                                        {{ discount.nama }}
+                                        <span class="new-badge" v-if="isNewDiscount(discount)">BARU</span>
+                                    </td>
+                                    <td class="discount-value">
+                                        <span v-if="discount.tipe === 'persen'">{{ formatNumber(discount.nilai) }}%</span>
+                                        <span v-else>Rp {{ formatNumber(discount.nilai) }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="icon-btn" @click="editDiscount(discount)" title="Edit">
+                                                <span class="material-icons">edit</span>
+                                            </button>
+                                            <button class="icon-btn" @click="openDeleteModal(discount)" title="Hapus">
+                                                <span class="material-icons">delete</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div v-if="activeTab === 'api'">
+                <div class="card">
+                    <h2 class="card-title">Pengaturan Koneksi API</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">API URL crudcrud.com*</label>
+                        <input type="text" class="text-field" v-model="apiUrl" placeholder="https://crudcrud.com/api/.../diskon">
+                        <div class="connection-status">
+                            <span class="status-indicator" :class="apiConnected ? 'connected' : 'disconnected'"></span>
+                            <span :class="apiConnected ? 'status-connected' : 'status-disconnected'">
+                                {{ apiConnected ? 'Terhubung ke database' : 'Tidak terhubung ke database' }}
+                            </span>
+                        </div>
+                        <p class="error-message" v-if="connectionError">Error: {{ connectionError }}</p>
+                    </div>
+                    
+                    <button class="btn btn-primary" @click="testConnection">
+                        Test Koneksi
+                    </button>
+                    <button class="btn btn-outline" @click="useLocalStorage">
+                        Gunakan Mode Simulasi
+                    </button>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                        <h3>Petunjuk Penggunaan:</h3>
+                        <p>1. Dapatkan endpoint gratis dari <a href="https://crudcrud.com" target="_blank">crudcrud.com</a></p>
+                        <p>2. Salin URL endpoint yang diberikan</p>
+                        <p>3. Tempel URL di atas dan klik "Test Koneksi"</p>
+                        <p>4. Jika tidak bisa terhubung, gunakan "Mode Simulasi"</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer">
+                2025 © PT Nusantara Berkah Digital
+            </div>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                activeTab: 'data',
+                selectedOutlet: 'Kopi Anak Bangsa',
+                discounts: [
+                    { id: '1', nama: 'Diskon Pembukaan', nilai: 15, tipe: 'persen', outlet: 'Kopi Anak Bangsa', createdAt: new Date('2024-01-01') },
+                    { id: '2', nama: 'Promo Burger Hemat', nilai: 10000, tipe: 'rupiah', outlet: 'Kopi Anak Bangsa', createdAt: new Date('2024-01-02') },
+                    { id: '3', nama: 'Diskon Akhir Tahun', nilai: 20, tipe: 'persen', outlet: 'Kopi Anak Bangsa', createdAt: new Date('2024-01-03') }
+                ],
+                formData: {
+                    id: null,
+                    nama: '',
+                    nilai: '',
+                    tipe: 'persen',
+                    outlet: 'Kopi Anak Bangsa',
+                    createdAt: null
+                },
+                editingDiscount: null,
+                errors: {
+                    nama: '',
+                    nilai: ''
+                },
+                notification: {
+                    show: false,
+                    message: '',
+                    type: 'success'
+                },
+                apiUrl: 'https://crudcrud.com/api/73248a578bf74448b79e6559ab4421d3/diskon',
+                apiConnected: false,
+                connectionError: '',
+                searchQuery: '',
+                loading: false,
+                useSimulationMode: true,
+                showDiscountModal: false,
+                showDeleteModal: false,
+                discountsToDelete: [],
+                selectedDiscounts: [],
+                selectAll: false
+            },
+            computed: {
+                filteredDiscounts() {
+                    let sorted = [...this.discounts].sort((a, b) => {
+                        return new Date(b.createdAt || b.id) - new Date(a.createdAt || a.id);
+                    });
+                    
+                    if (!this.searchQuery) {
+                        return sorted;
+                    }
+                    
+                    const query = this.searchQuery.toLowerCase();
+                    return sorted.filter(d => 
+                        d.nama.toLowerCase().includes(query)
+                    );
+                }
+            },
+            watch: {
+                selectedDiscounts: {
+                    handler: function(newVal) {
+                        this.selectAll = newVal.length === this.filteredDiscounts.length && this.filteredDiscounts.length > 0;
+                    },
+                    deep: true
+                }
+            },
+            mounted() {
+                const savedApiUrl = localStorage.getItem('apiUrl');
+                if (savedApiUrl) {
+                    this.apiUrl = savedApiUrl;
+                }
+                
+                const savedData = localStorage.getItem('discountsData');
+                if (savedData) {
+                    this.discounts = JSON.parse(savedData);
+                    this.useSimulationMode = true;
+                }
+            },
+            methods: {
+                async testConnection() {
+                    this.loading = true;
+                    this.connectionError = '';
+                    
+                    try {
+                        const response = await axios.get(this.apiUrl);
+                        this.apiConnected = true;
+                        this.useSimulationMode = false;
+                        this.discounts = response.data;
+                        this.showNotification('Berhasil terhubung ke database', 'success');
+                        localStorage.setItem('apiUrl', this.apiUrl);
+                    } catch (error) {
+                        console.error('Koneksi error:', error);
+                        this.apiConnected = false;
+                        
+                        if (error.response) {
+                            this.connectionError = `Server error: ${error.response.status} - ${error.response.statusText}`;
+                        } else if (error.request) {
+                            this.connectionError = 'Tidak dapat terhubung ke server. Periksa koneksi internet atau endpoint API.';
+                        } else {
+                            this.connectionError = 'Error: ' + error.message;
+                        }
+                        
+                        this.showNotification('Tidak dapat terhubung ke database', 'error');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                useLocalStorage() {
+                    this.useSimulationMode = true;
+                    this.apiConnected = false;
+                    const savedData = localStorage.getItem('discountsData');
+                    if (savedData) {
+                        this.discounts = JSON.parse(savedData);
+                    }
+                    this.showNotification('Menggunakan mode simulasi', 'success');
+                },
+                validateForm() {
+                    this.errors = { nama: '', nilai: '' };
+                    let isValid = true;
+                    
+                    if (!this.formData.nama.trim()) {
+                        this.errors.nama = 'Nama diskon tidak boleh kosong.';
+                        isValid = false;
+                    }
+                    
+                    if (!this.formData.nilai || this.formData.nilai <= 0) {
+                        this.errors.nilai = 'Nilai diskon tidak boleh kosong atau nol.';
+                        isValid = false;
+                    }
+                    
+                    // Validasi nama diskon duplikat
+                    const isDuplicate = this.discounts.some(d => 
+                        d.nama.toLowerCase() === this.formData.nama.toLowerCase() && 
+                        (!this.editingDiscount || d.id !== this.formData.id)
+                    );
+                    
+                    if (isDuplicate) {
+                        this.errors.nama = 'Nama diskon sudah ada.';
+                        isValid = false;
+                    }
+                    
+                    return isValid;
+                },
+                async saveDiscount() {
+                    if (!this.validateForm()) return;
+                    
+                    this.loading = true;
+                    
+                    try {
+                        if (this.useSimulationMode) {
+                            if (this.editingDiscount) {
+                                // Edit existing
+                                const index = this.discounts.findIndex(d => d.id === this.formData.id);
+                                if (index !== -1) {
+                                    this.discounts.splice(index, 1, {...this.formData});
+                                }
+                            } else {
+                                // Add new
+                                this.formData.id = Date.now().toString();
+                                this.formData.createdAt = new Date();
+                                this.discounts.unshift({...this.formData}); // Tambah di awal array
+                            }
+                            
+                            localStorage.setItem('discountsData', JSON.stringify(this.discounts));
+                            this.showNotification(
+                                this.editingDiscount ? 'Diskon berhasil diperbarui' : 'Diskon berhasil ditambahkan', 
+                                'success'
+                            );
+                        } else {
+                            // Mode API
+                            if (this.editingDiscount) {
+                                await axios.put(`${this.apiUrl}/${this.formData.id}`, this.formData);
+                                this.showNotification('Diskon berhasil diperbarui', 'success');
+                            } else {
+                                await axios.post(this.apiUrl, this.formData);
+                                this.showNotification('Diskon berhasil ditambahkan', 'success');
+                            }
+                            
+                            await this.testConnection();
+                        }
+                        
+                        this.closeModal();
+                        this.resetForm();
+                    } catch (error) {
+                        console.error('Error saving discount:', error);
+                        this.showNotification('Terjadi kesalahan saat menyimpan diskon', 'error');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                openCreateModal() {
+                    this.resetForm();
+                    this.showDiscountModal = true;
+                },
+                editDiscount(discount) {
+                    this.formData = {...discount};
+                    this.editingDiscount = true;
+                    this.showDiscountModal = true;
+                },
+                closeModal() {
+                    this.showDiscountModal = false;
+                    this.resetForm();
+                },
+                openDeleteModal(discount) {
+                    this.discountsToDelete = [discount];
+                    this.showDeleteModal = true;
+                },
+                openBulkDeleteModal() {
+                    if (this.selectedDiscounts.length === 0) return;
+                    this.discountsToDelete = [...this.selectedDiscounts];
+                    this.showDeleteModal = true;
+                },
+                async confirmDelete() {
+                    this.showDeleteModal = false;
+                    this.loading = true;
+                    
+                    try {
+                        if (this.useSimulationMode) {
+                            // Mode simulasi
+                            this.discounts = this.discounts.filter(d => 
+                                !this.discountsToDelete.some(toDelete => toDelete.id === d.id)
+                            );
+                            localStorage.setItem('discountsData', JSON.stringify(this.discounts));
+                            this.showNotification('Diskon berhasil dihapus', 'success');
+                        } else {
+                            // Mode API
+                            for (const discount of this.discountsToDelete) {
+                                await axios.delete(`${this.apiUrl}/${discount._id || discount.id}`);
+                            }
+                            this.showNotification('Diskon berhasil dihapus', 'success');
+                            await this.testConnection();
+                        }
+                        
+                        // Reset seleksi
+                        this.selectedDiscounts = [];
+                    } catch (error) {
+                        console.error('Error deleting discount:', error);
+                        this.showNotification('Terjadi kesalahan saat menghapus diskon', 'error');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                resetForm() {
+                    this.formData = {
+                        id: null,
+                        nama: '',
+                        nilai: '',
+                        tipe: 'persen',
+                        outlet: 'Kopi Anak Bangsa',
+                        createdAt: null
+                    };
+                    this.editingDiscount = null;
+                    this.errors = { nama: '', nilai: '' };
+                },
+                showNotification(message, type = 'success') {
+                    this.notification = {
+                        show: true,
+                        message,
+                        type
+                    };
+                    
+                    setTimeout(() => {
+                        this.notification.show = false;
+                    }, 3000);
+                },
+                formatNumber(value) {
+                    if (value === null || value === undefined || isNaN(value)) {
+                        return '0';
+                    }
+                    
+                    const num = Number(value);
+                    
+                    if (num % 1 === 0) {
+                        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    }
+                    return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                },
+                isNewDiscount(discount) {
+                    const sorted = [...this.discounts].sort((a, b) => {
+                        return new Date(b.createdAt || b.id) - new Date(a.createdAt || a.id);
+                    });
+                    
+
+                    const newestDiscounts = sorted.slice(0, 2);
+                    
+                    return newestDiscounts.some(d => d.id === discount.id);
+                },
+                toggleSelectAll() {
+                    if (this.selectAll) {
+                        this.selectedDiscounts = [...this.filteredDiscounts];
+                    } else {
+                        this.selectedDiscounts = [];
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
